@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fyers API - Automatic Order Execution System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <!-- Lightning/Algo symbol SVG -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">FyersAuto</div>
+          <div class="brand-subtitle">Execution Engine</div>
+        </div>
+      </div>
+      
+      <nav class="nav-links">
+        <li class="nav-item active" id="nav-dashboard">
+          <a href="#" onclick="switchTab('dashboard')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            Dashboard
+          </a>
+        </li>
+        <li class="nav-item" id="nav-positions">
+          <a href="#" onclick="switchTab('positions')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="20" x2="12" y2="10"></line>
+              <line x1="18" y1="20" x2="18" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="16"></line>
+            </svg>
+            Active Positions
+          </a>
+        </li>
+        <li class="nav-item" id="nav-console">
+          <a href="#" onclick="switchTab('console')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            Live Logs Console
+          </a>
+        </li>
+        <li class="nav-item" id="nav-settings">
+          <a href="#" onclick="switchTab('settings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            API Settings
+          </a>
+        </li>
+      </nav>
+      
+      <!-- Connection Status Footer -->
+      <div class="connection-status">
+        <div class="status-row">
+          <span class="status-label">Fyers WebSocket</span>
+          <span class="status-badge">
+            <span class="dot connected"></span>
+            <span style="color: var(--color-success);">Active</span>
+          </span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">API Latency</span>
+          <span class="status-badge" style="color: var(--text-secondary); font-family: monospace;">12.4ms</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Order Pipeline</span>
+          <span class="status-badge" style="color: var(--color-success);">Ready</span>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Main Workspace Content -->
+    <main class="main-content">
+      
+      <!-- Top Header -->
+      <header class="main-header">
+        <div class="welcome-box">
+          <h1 id="page-title">Day Trading Dashboard</h1>
+          <p>Real-time order execution engine integrated with Fyers v3 API</p>
+        </div>
+        <div class="header-controls">
+          <div class="mode-toggle-card">
+            <button class="mode-btn active" id="paper-btn" onclick="toggleTradingMode('paper')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              Paper Trading
+            </button>
+            <button class="mode-btn" id="live-btn" onclick="toggleTradingMode('live')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              Live Execution
+            </button>
+          </div>
+          <div class="live-time-ticker" id="clock">20:36:57</div>
+        </div>
+      </header>
+      
+      <!-- Stats Strip -->
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-info">
+            <span class="stat-title">Daily Realized P&amp;L</span>
+            <span class="stat-value up" id="stats-pnl">+₹14,250.00</span>
+          </div>
+          <div class="stat-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <span class="stat-title">Engine Win Rate</span>
+            <span class="stat-value" id="stats-winrate">68.4%</span>
+          </div>
+          <div class="stat-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <span class="stat-title">Active Positions</span>
+            <span class="stat-value" id="stats-active-orders" style="color: var(--color-primary);">3</span>
+          </div>
+          <div class="stat-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="9" y1="9" x2="15" y2="9"></line>
+              <line x1="9" y1="13" x2="15" y2="13"></line>
+              <line x1="9" y1="17" x2="11" y2="17"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <span class="stat-title">Daily Risk Limit</span>
+            <span class="stat-value" style="color: var(--color-danger);">-₹15,000.00</span>
+          </div>
+          <div class="stat-icon-wrapper">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Tab Contents -->
+      <!-- TAB 1: DASHBOARD -->
+      <div id="tab-dashboard" class="tab-content active">
+        <div class="dashboard-grid">
+          
+          <!-- LEFT: Order Execution Form Panel -->
+          <div class="grid-left">
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="14 2 18 6 7 17 3 17 3 13 14 2"></polygon>
+                    <line x1="3" y1="21" x2="21" y2="21"></line>
+                  </svg>
+                  Manual Trigger / Order Setup
+                </span>
+                <span class="badge badge-paper" id="form-mode-badge">PAPER MODE</span>
+              </div>
+              <div class="panel-body">
+                <form id="order-execution-form" onsubmit="handleOrderSubmit(event)">
+                  
+                  <div class="direction-toggle">
+                    <button type="button" class="dir-btn dir-btn-buy active" id="dir-buy-btn" onclick="setDirection('BUY')">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                        <polyline points="5 12 12 5 19 12"></polyline>
+                      </svg>
+                      BUY / LONG
+                    </button>
+                    <button type="button" class="dir-btn dir-btn-sell" id="dir-sell-btn" onclick="setDirection('SELL')">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <polyline points="19 12 12 19 5 12"></polyline>
+                      </svg>
+                      SELL / SHORT
+                    </button>
+                  </div>
+                  
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label">Exchange</label>
+                      <select class="form-select" id="order-exchange">
+                        <option value="NSE" selected>NSE</option>
+                        <option value="BSE">BSE</option>
+                        <option value="MCX">MCX</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Product Type</label>
+                      <select class="form-select" id="order-product">
+                        <option value="INTRADAY" selected>INTRADAY (MIS)</option>
+                        <option value="CNC">CNC (Delivery)</option>
+                        <option value="CO">CO (Cover Order)</option>
+                        <option value="BO">BO (Bracket Order)</option>
+                      </select>
+                    </div>
+                  </div>
+                  
+                  <div class="form-group">
+                    <label class="form-label">Stock Symbol <span class="hint">e.g., RELIANCE-EQ</span></label>
+                    <input type="text" class="form-input" id="order-symbol" value="RELIANCE-EQ" required placeholder="Search stock symbol...">
+                  </div>
+                  
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label">Quantity</label>
+                      <input type="number" class="form-input" id="order-qty" value="100" min="1" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Order Type</label>
+                      <select class="form-select" id="order-type" onchange="toggleLimitFields()">
+                        <option value="LIMIT" selected>Limit Order</option>
+                        <option value="MARKET">Market Order</option>
+                        <option value="SL-LIMIT">Stop Loss Limit</option>
+                        <option value="SL-MARKET">Stop Loss Market</option>
+                      </select>
+                    </div>
+                  </div>
+                  
+                  <div class="form-row-2" id="price-fields">
+                    <div class="form-group">
+                      <label class="form-label">Limit Price (₹)</label>
+                      <input type="number" step="0.05" class="form-input" id="order-limit-price" value="2450.50">
+                      <div class="price-pills">
+                        <span class="price-pill" onclick="adjustPrice(-1)">-1.0</span>
+                        <span class="price-pill" onclick="adjustPrice(-0.1)">-0.1</span>
+                        <span class="price-pill" onclick="adjustPrice(0.1)">+0.1</span>
+                        <span class="price-pill" onclick="adjustPrice(1)">+1.0</span>
+                      </div>
+                    </div>
+                    <div class="form-group" id="trigger-price-group" style="display: none;">
+                      <label class="form-label">Trigger Price (₹)</label>
+                      <input type="number" step="0.05" class="form-input" id="order-trigger-price" value="2448.00">
+                    </div>
+                  </div>
+                  
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label">Stop Loss (SL) <span class="hint">Absolute SL Price</span></label>
+                      <input type="number" step="0.05" class="form-input" id="order-sl" value="2430.00" placeholder="Optional">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Take Profit (TP) <span class="hint">Target Price</span></label>
+                      <input type="number" step="0.05" class="form-input" id="order-tp" value="2490.00" placeholder="Optional">
+                    </div>
+                  </div>
+                  
+                  <button type="submit" class="execute-submit-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="22" y1="2" x2="11" y2="13"></line>
+                      <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                    <span>Execute Automatic Order</span>
+                  </button>
+                  
+                </form>
+              </div>
+            </div>
+          </div>
+          
+          <!-- RIGHT: Performance Curve & Active Positions/Table -->
+          <div class="grid-right">
+            <!-- P&L Performance Curve -->
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                  </svg>
+                  Intraday Cumulative P&amp;L Curve
+                </span>
+                <span style="font-family: monospace; font-size: 0.8rem; color: var(--text-secondary);">Simulated Execution Curve</span>
+              </div>
+              <div class="panel-body">
+                <div class="chart-container">
+                  <svg class="chart-svg" viewBox="0 0 800 250">
+                    <!-- SVG gradients -->
+                    <defs>
+                      <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3b82f6" />
+                        <stop offset="100%" stop-color="#8b5cf6" />
+                      </linearGradient>
+                      <linearGradient id="chart-area-gradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="rgba(59, 130, 246, 0.4)" />
+                        <stop offset="100%" stop-color="rgba(139, 92, 246, 0.0)" />
+                      </linearGradient>
+                    </defs>
+                    <!-- Grid Lines -->
+                    <line x1="0" y1="50" x2="800" y2="50" stroke="rgba(255,255,255,0.03)" stroke-width="1" />
+                    <line x1="0" y1="100" x2="800" y2="100" stroke="rgba(255,255,255,0.03)" stroke-width="1" />
+                    <line x1="0" y1="150" x2="800" y2="150" stroke="rgba(255,255,255,0.03)" stroke-width="1" />
+                    <line x1="0" y1="200" x2="800" y2="200" stroke="rgba(255,255,255,0.03)" stroke-width="1" />
+                    
+                    <!-- Area Path -->
+                    <path class="chart-area" d="M 0 170 Q 100 160 200 130 T 400 90 T 600 70 T 800 50 L 800 250 L 0 250 Z" />
+                    
+                    <!-- Line Path -->
+                    <path class="chart-path" d="M 0 170 Q 100 160 200 130 T 400 90 T 600 70 T 800 50" />
+                    
+                    <!-- Data points dots -->
+                    <circle cx="200" cy="130" r="5" fill="#3b82f6" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="400" cy="90" r="5" fill="#3b82f6" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="600" cy="70" r="5" fill="#8b5cf6" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="800" cy="50" r="5" fill="#8b5cf6" stroke="#ffffff" stroke-width="2" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Real-time Positions -->
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                  </svg>
+                  Execution Positions &amp; Pending Orders
+                </span>
+                <span style="font-family: monospace; font-size: 0.8rem; color: var(--text-muted);" id="table-row-count">Active Rows: 3</span>
+              </div>
+              <div class="panel-body" style="padding: 0;">
+                <div class="table-responsive">
+                  <table class="trade-table" id="positions-table">
+                    <thead>
+                      <tr>
+                        <th>Symbol</th>
+                        <th>Type</th>
+                        <th>Qty</th>
+                        <th>Entry Price</th>
+                        <th>Current Price</th>
+                        <th>SL / TP</th>
+                        <th>P&amp;L</th>
+                        <th>Mode</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Dynamic rows filled by script -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      
+      <!-- TAB 2: ACTIVE POSITIONS ONLY (Expanded View) -->
+      <div id="tab-positions" class="tab-content">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              All Open and Pending Positions
+            </span>
+          </div>
+          <div class="panel-body" style="padding: 0;">
+            <div class="table-responsive">
+              <table class="trade-table" id="expanded-positions-table">
+                <thead>
+                  <tr>
+                    <th>Symbol</th>
+                    <th>Exchange</th>
+                    <th>Type</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Avg Price</th>
+                    <th>LTP (Last Traded)</th>
+                    <th>SL Price</th>
+                    <th>Target TP</th>
+                    <th>Total P&amp;L</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Filled by script -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- TAB 3: LIVE LOGS CONSOLE -->
+      <div id="tab-console" class="tab-content">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              Fyers Auto-Execution Server Logs
+            </span>
+            <button class="action-btn" onclick="clearLogs()">Clear Console</button>
+          </div>
+          <div class="panel-body">
+            <div class="console-box" id="console-logs-container">
+              <!-- Logs populated by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- TAB 4: API SETTINGS -->
+      <div id="tab-settings" class="tab-content">
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                  <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                  <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                  <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                </svg>
+                Fyers API Credentials Config
+              </span>
+            </div>
+            <div class="panel-body">
+              <div class="form-group">
+                <label class="form-label">Client ID (App ID)</label>
+                <input type="text" class="form-input" value="L982KX88A3-100" placeholder="Enter Client ID">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Secret Key</label>
+                <input type="password" class="form-input" value="••••••••••••••••••••••••••••" placeholder="Enter Secret Key">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Redirect URL</label>
+                <input type="text" class="form-input" value="http://127.0.0.1:5000/auth/callback">
+              </div>
+              <button class="execute-submit-btn" style="background: var(--bg-card); border: 1px solid var(--border-light); color: var(--text-primary); box-shadow: none;" onclick="alert('API Credentials updated in mockup config!')">
+                Save &amp; Generate Access Token
+              </button>
+            </div>
+          </div>
+          
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                Risk Management &amp; Auto-SquareOff
+              </span>
+            </div>
+            <div class="panel-body">
+              <div class="info-row">
+                <span class="info-label">Daily Maximum Drawdown</span>
+                <span class="info-value" style="color: var(--color-danger);">₹15,000.00</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Trailing SL Offset</span>
+                <span class="info-value">0.5% (Trailing enabled)</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Daily Profit Target Lock</span>
+                <span class="info-value" style="color: var(--color-success);">₹35,000.00</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Auto Square-Off (MIS) Time</span>
+                <span class="info-value">15:15 IST (Auto-exit active)</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Maximum Trades Per Day</span>
+                <span class="info-value">15 trades</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </main>
+  </div>
+  
+  <!-- JavaScript Execution -->
+  <script src="app.js"></script>
+</body>
+</html>
